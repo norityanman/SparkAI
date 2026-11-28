@@ -32,7 +32,17 @@ total = end_start + END_LEN
 wav = WORK / "nao.wav"
 run("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", CLIP, "-vn", "-ac", "2", "-ar", "44100", str(wav))
 run(sys.executable, "-m", "demucs", "-n", "htdemucs", "-d", "cpu", "-o", str(WORK / "sep4"), str(wav))
-sfx = WORK / "sep4" / "htdemucs" / "nao" / "drums.wav"
+sfx_raw = WORK / "sep4" / "htdemucs" / "nao" / "drums.wav"
+# The kept SFX are very quiet (about -75 dB), so normalising the whole track also lifted the residual hiss
+# ("ザワザワ"). Clean first: denoise, then gate out everything below the actual sound effects, then lift
+# only by a fixed gain so the loudest effect peaks at -8 dBFS (no loudness normalisation afterwards).
+sfx = WORK / "sfx_clean.wav"
+run("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(sfx_raw), "-af",
+    "highpass=f=80,lowpass=f=12000,afftdn=nr=24:nf=-80:tn=1,"
+    "agate=threshold=0.0008:range=0.001:ratio=20:attack=3:release=200", "-ar", "48000", str(sfx))
+peak = float(subprocess.run(["ffmpeg", "-hide_banner", "-i", str(sfx), "-af", "volumedetect", "-f", "null", "-"],
+                            capture_output=True, text=True).stderr.split("max_volume:")[1].split("dB")[0])
+SFX_GAIN = -8.0 - peak
 
 # ---------- 2) telops ----------
 T = [
@@ -122,9 +132,9 @@ f = [
     "[4:v]format=rgba,fade=t=in:st=1.8:d=0.6:alpha=1[erf]",
     f"[ebg][esp]overlay=format=auto[e1];[e1][etx]overlay=format=auto[e2];[e2][erf]overlay=format=auto,format=yuv420p,settb=1/{FPS},setpts=PTS-STARTPTS[end]",
     f"[main][end]xfade=transition=fade:duration={X_END}:offset={end_start:.3f}[vout]",
-    f"[5:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st={end_start:.3f}:d=1.2,apad,atrim=duration={total:.3f}[sfx]",
+    f"[5:a]aresample=48000,aformat=channel_layouts=stereo,volume={SFX_GAIN:.2f}dB,afade=t=out:st={end_start:.3f}:d=1.2,apad,atrim=duration={total:.3f}[sfx]",
     "[6:a]aformat=channel_layouts=stereo[spk]",
-    "[sfx][spk]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.7:attack=1:level=false[aout]",
+    "[sfx][spk]amix=inputs=2:normalize=0,aresample=48000,alimiter=limit=0.7:attack=1:level=false[aout]",
 ]
 args += ["-filter_complex", ";".join(f), "-map", "[vout]", "-map", "[aout]",
          "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-r", str(FPS),
