@@ -1,0 +1,80 @@
+/* Recreates the look of claude-canva-anime-curriculum.pdf (A4, Noto Sans JP, navy / teal / amber). */
+@font-face { font-family: "NotoJP"; src: url("NotoSansJP.ttf"); font-weight: 100 900; }
+:root {
+  --navy: #182640; --navy2: #1d2b45; --teal: #17807a; --teal-l: #eef5f4; --amber: #e9a23b; --amber-l: #fbf2e4;
+  --gray-l: #f2f5f8; --gray-b: #d7dee6; --text: #1f2b3d; --muted: #6b7684; --purple: #7d55c7; --row: #f6f8fa;
+}
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "NotoJP", sans-serif; color: var(--text); font-size: 10.3pt; line-height: 1.75; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+section.page { page-break-after: always; break-after: page; }
+section.page:last-child { page-break-after: auto; }
+p { margin: 0 0 8px; }
+b, strong { font-weight: 700; }
+
+.eyebrow { color: var(--teal); font-weight: 700; letter-spacing: .18em; font-size: 9pt; margin-bottom: 4px; }
+h1.cover { font-size: 25pt; line-height: 1.3; margin: 2px 0 14px; color: var(--navy); font-weight: 800; }
+.lead { font-size: 11pt; line-height: 1.8; margin-bottom: 12px; }
+.coverimg { width: 100%; height: 200px; object-fit: cover; object-position: center 40%; border-radius: 8px; display: block; }
+.caption { color: var(--muted); font-size: 8.3pt; margin: 6px 0 14px; }
+.note { color: var(--muted); font-size: 8.5pt; line-height: 1.6; margin-top: 8px; }
+
+h2.page { font-size: 15.5pt; font-weight: 800; color: var(--navy); margin: 0 0 12px; padding-bottom: 7px; border-bottom: 2px solid var(--teal); }
+h3 { font-size: 11.5pt; font-weight: 800; color: var(--navy); margin: 16px 0 6px; }
+h4.teal { font-size: 10.5pt; color: var(--teal); font-weight: 800; margin: 14px 0 6px; }
+
+.banner { background: var(--navy); color: #fff; border-radius: 8px; padding: 14px 20px 12px; margin-bottom: 14px; }
+.banner .sub { color: #7fd0c8; font-weight: 700; font-size: 8.5pt; letter-spacing: .08em; }
+.banner .ttl { font-size: 15pt; font-weight: 800; line-height: 1.45; }
+
+.callout { border-left: 4px solid var(--teal); background: var(--teal-l); padding: 10px 16px; margin: 10px 0 12px; }
+.callout.amber { border-left-color: var(--amber); background: var(--amber-l); }
+.callout .ct { color: var(--teal); font-weight: 700; font-size: 8.8pt; letter-spacing: .06em; margin-bottom: 3px; }
+.callout.amber .ct { color: #b9781c; }
+.callout p:last-child { margin-bottom: 0; }
+
+.check { background: var(--gray-l); border: 1px solid var(--gray-b); border-radius: 8px; padding: 10px 18px; margin: 10px 0 12px; }
+.check .ct { font-weight: 800; margin-bottom: 2px; }
+.check ul { margin: 0; padding-left: 20px; }
+.check li { margin: 2px 0; }
+
+table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.3pt; line-height: 1.6; }
+table.data th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: 7px 10px; }
+table.data td { padding: 7px 10px; border-bottom: 1px solid #e2e7ed; vertical-align: top; }
+table.data tr:nth-child(odd) td { background: var(--row); }
+table.data td.b { font-weight: 700; }
+table.kv th { background: var(--navy); color: #fff; text-align: left; width: 28%; padding: 9px 10px; font-weight: 700; border-bottom: 1px solid #2b3a55; }
+table.kv td { padding: 9px 10px; border-bottom: 1px solid #e2e7ed; }
+table.kv tr:nth-child(even) td { background: var(--row); }
+table.sheet td { height: 30px; }
+.new { display: inline-block; background: var(--amber); color: #fff; font-size: 7pt; font-weight: 800; border-radius: 3px; padding: 0 5px; margin-left: 4px; vertical-align: 2px; letter-spacing: .05em; }
+
+ol.plain { margin: 4px 0 8px; padding-left: 22px; }
+ol.plain li { margin: 3px 0; }
+ul.plain { margin: 4px 0 8px; padding-left: 20px; }
+
+.steps { margin: 8px 0; }
+.step { display: grid; grid-template-columns: 30px 1fr; gap: 10px; margin: 10px 0; }
+.num { width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 10pt; margin-top: 2px; }
+.step .st { font-weight: 800; }
+.tag { display: inline-block; font-size: 7.5pt; font-weight: 700; color: #fff; border-radius: 10px; padding: 0 9px; margin-left: 6px; vertical-align: 1px; line-height: 1.8; }
+.tag.cv { background: var(--teal); } .tag.cc { background: var(--purple); } .tag.cm { background: var(--navy); }
+
+pre.code { background: var(--navy2); color: #f3f5f8; border-radius: 8px; padding: 12px 18px; font-family: "NotoJP", sans-serif; font-size: 8.8pt; line-height: 1.85; white-space: pre-wrap; margin: 8px 0 12px; }
+pre.code .ph { color: #f2b14e; }
+h4.tpl { color: var(--teal); font-size: 10.5pt; font-weight: 800; margin: 12px 0 4px; }
+
+.flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin: 10px 0 14px; position: relative; }
+.flow div { background: var(--navy); color: #fff; border-radius: 6px; padding: 8px 8px 10px; font-size: 8.5pt; line-height: 1.55; position: relative; min-height: 104px; }
+.flow div b { color: #7fd0c8; display: block; font-size: 9.5pt; margin-bottom: 2px; }
+.flow div:not(:last-child)::after { content: ">"; position: absolute; right: -12px; top: 22px; color: var(--teal); font-weight: 800; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.cols h4 { color: var(--teal); margin: 6px 0 4px; font-size: 10pt; }
+.end { text-align: center; color: var(--muted); margin-top: 18px; }
+.ex { font-size: 8.8pt; color: var(--muted); }
+
+.compact table { font-size: 8.6pt; line-height: 1.5; }
+.compact table.data td, .compact table.data th { padding: 5px 9px; }
+.compact .callout { padding: 7px 14px; }
