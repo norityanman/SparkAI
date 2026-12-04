@@ -180,7 +180,7 @@
 
   label.f { display: block; margin-bottom: 12px; }
   label.f span { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
-  input[type=text], input[type=tel], input[type=number], input[type=datetime-local], select {
+  input[type=text], input[type=tel], input[type=search], input[type=number], input[type=datetime-local], select {
     width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text);
   }
   input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
@@ -230,6 +230,14 @@
   .busy-box { background: var(--card); color: var(--text); border-radius: 999px; padding: 10px 22px; font-size: .92rem; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
   #busy { position: fixed; inset: 0; background: transparent; display: flex; align-items: flex-start; justify-content: center; padding-top: 90px; z-index: 30; cursor: progress; }
   #busy[hidden] { display: none; }
+  .search { flex: 1 1 100%; min-width: 0; }
+  .search-row { display: flex; gap: 8px; align-items: center; max-width: 520px; }
+  .search-row input { flex: 1 1 auto; min-width: 0; }
+  .search-row .btn { flex: 0 0 auto; white-space: nowrap; }
+  input[type=search] { -webkit-appearance: none; appearance: none; }
+  input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .list-count { margin: 0 0 10px; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -393,7 +401,7 @@ const ui = {
   doneKind: '',
   login: { err: '' },
   shopTab: 'list',
-  list: { range: 'future', staff: 'all', showCancelled: true },
+  list: { range: 'future', staff: 'all', showCancelled: true, q: '' },
   attStaff: null,
   attMonth: null,
 };
@@ -629,16 +637,13 @@ function renderShop() {
   return h;
 }
 function renderList() {
-  const f = ui.list; const t = todayYmd();
-  let list = data.bookings.slice();
-  if (f.range === 'future') list = list.filter(b => b.date >= t);
-  if (f.range === 'past') list = list.filter(b => b.date < t);
-  if (f.staff !== 'all') list = list.filter(b => b.staffId === f.staff);
-  if (!f.showCancelled) list = list.filter(b => b.status === 'active');
-  list.sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
-  if (f.range === 'past') list.reverse();
-  const active = list.filter(b => b.status === 'active').length;
-  let h = `<div class="card"><div class="filters">
+  const f = ui.list;
+  return `<div class="card"><div class="filters">
+    <div class="search">
+      <label class="f" for="lf-q" style="margin:0"><span>お名前で探す</span></label>
+      <div class="search-row"><input type="search" id="lf-q" value="${esc(f.q)}" placeholder="例:花子" autocomplete="off">
+      <button class="btn btn-quiet btn-small" data-act="clearQ" id="lf-q-clear" ${f.q ? '' : 'hidden'}>消す</button></div>
+    </div>
     <label class="f"><span>期間</span><select id="lf-range">
       <option value="future" ${f.range === 'future' ? 'selected' : ''}>きょう以降</option>
       <option value="past" ${f.range === 'past' ? 'selected' : ''}>きのう以前</option>
@@ -647,8 +652,28 @@ function renderList() {
       ${data.staff.map(s => `<option value="${esc(s.id)}" ${f.staff === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
     <label style="display:flex;gap:6px;align-items:center;padding-bottom:10px"><input type="checkbox" id="lf-cancel" ${f.showCancelled ? 'checked' : ''}> キャンセルも表示</label>
     <button class="btn btn-ghost btn-small" data-act="reloadShop" style="margin-bottom:8px">最新にする</button>
-  </div><p class="muted" style="margin:0">ご予約 ${active} 件</p></div>`;
-  if (!list.length) return h + `<p class="muted">該当するご予約はありません。</p>`;
+  </div></div>
+  <div id="list-results">${listResultsHTML()}</div>`;
+}
+// 名前をくらべるとき、空白(全角・半角)や文字の幅のちがいを気にしない
+function normName(v) { return String(v || '').normalize('NFKC').replace(/\s+/g, '').toLowerCase(); }
+function listResultsHTML() {
+  const f = ui.list; const t = todayYmd();
+  let list = data.bookings.slice();
+  if (f.range === 'future') list = list.filter(b => b.date >= t);
+  if (f.range === 'past') list = list.filter(b => b.date < t);
+  if (f.staff !== 'all') list = list.filter(b => b.staffId === f.staff);
+  if (!f.showCancelled) list = list.filter(b => b.status === 'active');
+  const q = normName(f.q);
+  if (q) list = list.filter(b => normName(b.name).includes(q));
+  list.sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
+  if (f.range === 'past') list.reverse();
+  const active = list.filter(b => b.status === 'active').length;
+  let h = `<p class="muted list-count">${q ? `「${esc(f.q.trim())}」さんのご予約 ` : 'ご予約 '}${active} 件</p>`;
+  if (!list.length) {
+    if (!q) return h + `<p class="muted">該当するご予約はありません。</p>`;
+    return `<div class="note">「${esc(f.q.trim())}」さんのご予約は見つかりませんでした。${f.range !== 'all' ? '<br>過去のご予約も探すときは、「期間」を「すべて」にしてください。' : ''}</div>`;
+  }
   const byDate = {};
   list.forEach(b => (byDate[b.date] = byDate[b.date] || []).push(b));
   Object.keys(byDate).forEach(d => {
@@ -913,6 +938,7 @@ const ACT = {
   }),
   reloadShop: () => run(async () => { await loadShop(); render(); toast('最新の内容にしました。'); }),
   shopTab: d => { ui.shopTab = d.t; render(); },
+  clearQ: () => { ui.list.q = ''; render(); const i = document.getElementById('lf-q'); if (i) i.focus(); },
   bulkWd: d => {
     const s = staffById(ui.attStaff); const ms = fromYmd(ui.attMonth);
     const y = ms.getFullYear(), m = ms.getMonth(), n = new Date(y, m + 1, 0).getDate();
@@ -1005,6 +1031,14 @@ document.addEventListener('change', e => {
   if (id === 'lf-staff') { ui.list.staff = e.target.value; render(); }
   if (id === 'lf-cancel') { ui.list.showCancelled = e.target.checked; render(); }
   if (id === 'att-staff') { ui.attStaff = e.target.value; render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'lf-q') return;
+  ui.list.q = e.target.value;
+  const r = document.getElementById('list-results');
+  if (r) r.innerHTML = listResultsHTML();
+  const c = document.getElementById('lf-q-clear');
+  if (c) c.hidden = !ui.list.q;
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
