@@ -1,7 +1,7 @@
 """Nao (25–34 target, 「30歳まで、あと1か月。」) episode: 16:9 animation -> vertical 1080x1920 (blurred background), telops under the
 picture, sound effects only (voices removed with Demucs), SparkAI / ReFast logo end card.
 
-Usage: compose_megumi.py CLIP SPARKAI_LOGO REFAST_LOGO FONTS_DIR WORK_DIR OUT_MP4
+Usage: compose_nao.py CLIP SPARKAI_LOGO REFAST_LOGO FONTS_DIR WORK_DIR OUT_MP4
 """
 import subprocess, sys, wave
 from pathlib import Path

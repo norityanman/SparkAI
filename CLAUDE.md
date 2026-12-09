@@ -4,19 +4,20 @@
 
 ## このリポジトリについて
 
-**株式会社ReFast** のサービス **SparkAI** の広告素材をまとめたリポジトリです。SparkAIは、中小企業向けのDX支援・システム構築・AI人材教育のサービスです。ビルドやテストをするアプリはありません。中身は次の3つです。
+**株式会社ReFast** のサービス **SparkAI** の広告素材をまとめたリポジトリです。SparkAIは、中小企業向けのDX支援・システム構築・AI人材教育のサービスです。ビルドやテストをするアプリはありません。中身は次の4つです。
 
 - `ads/*.md`：広告ストーリーの案（日本語）
   - 流れはどれも同じで、「悩み → SNSで知る → クリック → 相談 → 学ぶ → 成功体験 → 輝かしい未来」です。
   - 60秒の場面とテロップの表、15秒版、注意点が入っています。
 - `ads/storyboard.html`：絵コンテのページ（Artifactとして公開したもの）。
 - `ads/video/`：ユーザーが動画生成AIで作ったアニメ素材を、SNS用の縦型広告に仕上げるスクリプトと、書き出した `.mp4`。
+- `curriculum/`：SparkAIの講座「Claude Code × Canva アニメ動画制作カリキュラム」。`index.html`（A4の各ページが `section.page`）と `style.css` が原稿で、`build_pdf.js` がPlaywrightでPDFにする。
 
 メインコピーは「人が足りないなら、人を伸ばせばいい。」です。社名は「株式会社ReFast」、サービス名は「SparkAI」と、表記を変えずに使います。
 
 ## 動画の作り方（ads/video）
 
-話ごとに `compose_*.py` があります（例：`riku/compose_final.py`、`megumi/compose_megumi.py`、`sandai/compose_sandai.py`、`hinano/compose_hinano.py`）。どれも単独で動くPythonスクリプトで、処理の流れは共通です。
+話ごとに `compose_*.py` があります（例：`riku/compose_final.py`、`megumi/compose_megumi.py`、`sandai/compose_sandai.py`、`hinano/compose_hinano.py`、`nao/compose_nao.py`）。どれも単独で動くPythonスクリプトで、処理の流れは共通です。
 
 1. **音（効果音だけにする）**：Demucs（`python3 -m demucs -n htdemucs`）で素材の音を分ける。
    - 声だけを消すときは `--two-stems=vocals` で分け、`no_vocals.wav` を使う。
@@ -43,7 +44,13 @@ python3 ads/video/<話>/compose_<話>.py <素材...> <SparkAIロゴ.jpg> ads/vid
 ```
 引数の正確な順番は、各スクリプトの先頭の説明に書いてあります。
 
+カリキュラムのPDF（Noto Sans JPのTTFを渡す。フォントは一時的にコピーされ、終わると消える）：
+```bash
+node curriculum/build_pdf.js <NotoSansJP.ttf> <出力.pdf>
+```
+
 ほかのスクリプト：
+- `ads/video/` 直下の `compose.py`・`compose_craftsman.py`・`make_stills.py`：最初期のReFast広告用（エンドカードは画像1枚で、話ごとのフォルダ方式より前のもの）。新しい話では使わない。
 - `young/` と `riku/`：素材がないときに、コードで描いたアニメを作る仕組み。
   - `scenes.html` がキャンバスに各コマを描く。
   - `render.js` がPlaywrightで1コマずつ撮影し、ffmpegに渡す。
@@ -70,6 +77,7 @@ python3 ads/video/<話>/compose_<話>.py <素材...> <SparkAIロゴ.jpg> ads/vid
 - 音：
   - ユーザーにBGMを頼まれない限り、声と生成AIのBGMは消して、効果音だけを残す。
   - 音量は `loudnorm=I=-16:TP=-1.5` のあとに `alimiter=limit=0.7` をかける。0.84ではAACに書き出したあとで音割れした。
+  - Demucsのあとに「サー」というノイズが残る素材では、`loudnorm` がノイズまで持ち上げる。その場合は `afftdn` と `agate` でノイズを消し、`loudnorm` の代わりに固定の音量（dB）をかける（`nao/compose_nao.py` を参照）。
 - 映像はアニメの見た目の部分だけを使う。実写っぽい場面や、ほかの素材と内容がかぶる場面はカットする。どうしても残す場合は、`hinano/compose_hinano.py` の `ANIME` フィルターで見た目をそろえる（`bilateral` を3回、`gbrp` で輪郭線を乗算、共通の色調整）。
 
 ### フィルターを編集するときの注意点
